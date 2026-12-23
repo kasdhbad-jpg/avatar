@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avatar</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:transparent}
+video{width:100%;height:100%;object-fit:contain;cursor:pointer}
+button{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:85%;max-width:300px;border:3px solid #fff;border-radius:40px;padding:14px;background:#c62828;color:#fff;font:bold 20px sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.45);cursor:pointer}
+button.off{background:#15803d}
+</style>
+</head>
+<body>
+<video id="v" src="avatar_identificando.mp4" autoplay playsinline></video>
+<button id="b">🔇 Apagar sonido</button>
+<script>
+const v = document.getElementById('v'), b = document.getElementById('b');
+let bloqueado = false;
+function pintar() {
+  b.textContent = v.muted ? '🔊 Activar sonido' : '🔇 Apagar sonido';
+  b.className = v.muted ? 'off' : '';
+}
+v.play().catch(() => {          // el navegador bloqueó el sonido
+  bloqueado = true; v.muted = true; v.loop = true; pintar(); v.play();
+});
+function alternar() {
+  if (v.ended) { v.muted = false; v.currentTime = 0; v.play(); pintar(); return; }
+  v.muted = !v.muted;
+  // la primera vez, o si ya terminó, empieza desde el principio
+  if (!v.muted && (bloqueado || v.ended)) { bloqueado = false; v.loop = false; v.currentTime = 0; v.play(); }
+  pintar();
+}
+b.onclick = alternar;
+v.onclick = () => { v.currentTime = 0; v.play(); };
+v.onended = () => { b.textContent = '🔁 Repetir'; b.className = 'off'; };
+v.onplay = pintar;
+</script>
+</body>
+</html>
